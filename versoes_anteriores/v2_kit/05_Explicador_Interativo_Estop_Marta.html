@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parada de emergência da Marta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&amp;family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+
+/* Direção: caderno técnico de bancada. Coluna única (máx. 760px), navegação fixa por seção,
+   esquemas em SVG que mudam de estado. Vermelho sobre amarelo só onde há e-stop, como pede a convenção da norma. */
+:root{
+  --bg:#f1f4f6;
+  --surface:#ffffff;
+  --ink:#14212b;
+  --muted:#566572;
+  --line:#d2d9e0;
+  --accent:#1d5fc4;
+  --accent-tint:#e5eefb;
+  --stop:#c81e1e;
+  --stop-tint:#fbe8e8;
+  --safety:#f2c300;
+  --live:#0a7a60;
+  --live-tint:#e1f3ed;
+  --warn:#94570a;
+  --warn-tint:#fbf1de;
+  --dead:#a3aeb8;
+  --font-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1217; --surface:#151c23; --ink:#e3eaf0; --muted:#98a6b3; --line:#2a3540;
+    --accent:#7aa9ff; --accent-tint:#172640; --stop:#ff6b6b; --stop-tint:#3b1819;
+    --safety:#f2c300; --live:#40d1a5; --live-tint:#10332a; --warn:#f0b450; --warn-tint:#3a2b12; --dead:#4b5864;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1217; --surface:#151c23; --ink:#e3eaf0; --muted:#98a6b3; --line:#2a3540;
+  --accent:#7aa9ff; --accent-tint:#172640; --stop:#ff6b6b; --stop-tint:#3b1819;
+  --safety:#f2c300; --live:#40d1a5; --live-tint:#10332a; --warn:#f0b450; --warn-tint:#3a2b12; --dead:#4b5864;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font-body)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.125rem;letter-spacing:.005em}
+h2{font-size:1.625rem}
+h3{font-size:1.1875rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+strong{font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.small{font-size:.875rem;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* cabeçalho */
+.hero{padding:24px 0 12px;display:grid;gap:12px}
+.hero-top{display:flex;align-items:center;gap:10px}
+.badge{width:30px;height:30px;flex:none}
+.badge .ys{fill:var(--safety)} .badge .rs{fill:var(--stop)}
+.eyebrow{font:500 .75rem/1.3 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.0625rem;max-width:65ch}
+.legend{list-style:none;margin:2px 0 0;padding:12px;display:grid;gap:8px;font-size:.875rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.legend li{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:baseline}
+
+/* marcações de confiança */
+.tag{display:inline-block;font:500 .6875rem/1 var(--font-mono);letter-spacing:.02em;padding:3px 6px;border-radius:4px;border:1px solid;white-space:nowrap;vertical-align:1px;justify-self:start}
+.t-src{color:var(--accent);border-color:var(--accent);background:var(--accent-tint)}
+.t-hi{color:var(--ink);border-color:var(--line);background:var(--surface)}
+.t-ded{color:var(--muted);border-color:var(--muted);border-style:dashed}
+.t-chk{color:var(--warn);border-color:var(--warn);background:var(--warn-tint)}
+
+/* navegação */
+.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;margin:0 -16px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-size:.875rem;font-weight:500;background:var(--surface)}
+.toc a[aria-current="true"]{background:var(--accent-tint);border-color:var(--accent);color:var(--accent)}
+
+section{scroll-margin-top:60px;padding-top:32px;display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:10px;align-content:start}
+.split{display:grid;gap:12px}
+.callouts{display:grid;gap:10px}
+@media (min-width:640px){.split,.callouts,.opts,.methods{grid-template-columns:1fr 1fr}}
+.callout{border:1px solid var(--line);border-left:4px solid;padding:12px 14px;border-radius:0 var(--radius) var(--radius) 0;background:var(--surface);display:grid;gap:6px}
+.c-stop{border-left-color:var(--stop)}
+.c-warn{border-left-color:var(--warn)}
+.modes-sum{margin:0;padding-left:22px;display:grid;gap:10px;max-width:65ch}
+ul.plain{margin:0;padding-left:20px;display:grid;gap:4px}
+
+/* checklist */
+.check{list-style:none;margin:0;padding:0;display:grid}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--live);flex:none}
+.check input:checked + span{color:var(--muted);text-decoration:line-through}
+
+/* seletor de modo */
+.seg{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:500;font-size:.9375rem}
+.seg input:checked + span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* figuras */
+.fig{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;gap:10px}
+.fig svg{width:100%;height:auto;display:block;max-width:430px;margin:0 auto}
+figcaption{font-size:.875rem;color:var(--muted)}
+svg .t{font-family:var(--font-body);font-size:12px;fill:var(--ink);text-anchor:middle}
+svg .t.s{font-size:11px;fill:var(--muted)}
+svg .t.l{text-anchor:start}
+svg .t.r{text-anchor:end}
+svg .t.stop{fill:var(--stop)}
+.blk rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5;transition:fill .2s,stroke .2s}
+.blk.on rect{fill:var(--live-tint);stroke:var(--live)}
+.blk.off rect{fill:none;stroke:var(--dead);stroke-dasharray:4 3}
+.blk.off .t{fill:var(--muted)}
+.blk.cut rect{fill:var(--stop-tint);stroke:var(--stop)}
+.w{fill:none;stroke:var(--dead);stroke-width:2;stroke-dasharray:5 4;transition:stroke .2s}
+.w.on{stroke:var(--live);stroke-width:3;stroke-dasharray:none}
+.ctl{fill:none;stroke:var(--dead);stroke-width:1.5;stroke-dasharray:3 3}
+.ctl.on{stroke:var(--accent);stroke-width:2}
+.ctl.emph{stroke-width:3.5}
+.mk-on{fill:var(--accent)} .mk-off{fill:var(--dead)}
+.blade{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.dot{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.jn{fill:var(--ink)}
+.ys{fill:var(--safety)} .rs{fill:var(--stop)}
+.stem{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.link{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.sym{stroke:var(--ink);stroke-width:2;fill:none}
+.diode{fill:var(--ink)}
+.coil,.part{fill:var(--surface);stroke:var(--ink);stroke-width:1.5;transition:fill .2s,stroke .2s}
+.coil.on,.part.on{fill:var(--live-tint);stroke:var(--live);stroke-width:2.5}
+.part.cut{fill:var(--stop-tint);stroke:var(--stop)}
+#mush{transition:transform .15s}
+.legend-row{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8125rem;color:var(--muted)}
+.legend-row span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid var(--live)}
+.sw.dead{border-top:2px dashed var(--dead)}
+.sw.ctl{border-top:2px dashed var(--accent)}
+
+/* cartão do modo */
+.mode-head{display:flex;gap:14px;align-items:center}
+.marta{width:56px;height:63px;flex:none}
+.marta circle,.marta path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.marta .gnd-l{stroke:var(--line);stroke-width:2}
+.marta.fallen circle,.marta.fallen path{stroke:var(--stop)}
+.kv{display:grid;grid-template-columns:1fr;gap:2px 14px;margin:0}
+.kv dt{color:var(--muted);font-size:.8125rem;font-weight:500;margin-top:8px}
+.kv dd{margin:0}
+.kv dd ul{margin:0;padding-left:18px}
+@media (min-width:520px){.kv{grid-template-columns:160px 1fr}.kv dt{margin-top:0}}
+.timeline{margin:4px 0 0;padding-left:22px;display:grid;gap:6px;border-left:3px solid var(--accent);padding-top:4px;padding-bottom:4px}
+
+/* simulador */
+.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{font:600 .9375rem/1.2 var(--font-body);padding:12px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;min-height:48px;-webkit-tap-highlight-color:transparent}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn-stop,.btn-stop[aria-pressed="false"]{background:var(--stop);color:var(--bg);border-color:var(--stop)}
+.btn-stop[aria-pressed="true"]{background:var(--stop-tint);color:var(--stop);border-color:var(--stop)}
+.btn-reset{border-color:var(--accent);color:var(--accent)}
+.btn-reset.held{background:var(--accent);color:var(--bg)}
+.btn-sm{min-height:40px;padding:8px 12px;font-size:.875rem;font-weight:500}
+.faults{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{display:grid}
+.status div{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;font-size:.9375rem}
+.status div:last-child{border-bottom:0}
+.pill{font:600 .8125rem/1 var(--font-body);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.p-ok{background:var(--live-tint);color:var(--live)}
+.p-stop{background:var(--stop-tint);color:var(--stop)}
+.p-mute{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.9375rem}
+.log li{padding-left:10px;border-left:3px solid var(--line);color:var(--muted)}
+.log li:first-child{border-left-color:var(--accent);color:var(--ink)}
+.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+.notes{margin:0;padding-left:20px;display:grid;gap:8px}
+
+/* peças */
+.part-list{list-style:none;margin:0;padding:0;display:grid}
+.part-list li{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.part-list li:first-child{padding-top:0}
+.part-list li:last-child{border-bottom:0;padding-bottom:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.opts,.methods{display:grid;gap:12px}
+.opt-head{display:grid;gap:4px}
+.pick{font:500 .75rem/1.2 var(--font-mono);color:var(--accent)}
+.spec{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;margin:0;font-size:.9rem}
+.spec dt{color:var(--muted)}
+.spec dd{margin:0}
+
+/* cálculo */
+.calc-grid{display:grid;grid-template-columns:1fr 112px;gap:10px 12px;align-items:center}
+.calc-grid label{font-size:.9375rem}
+.calc-grid input[type="number"]{width:100%;font:500 1rem var(--font-mono);font-variant-numeric:tabular-nums;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.range-row{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.range-row label{grid-column:1/-1}
+.range-row input{width:100%;accent-color:var(--accent)}
+.range-row output{font:500 1rem var(--font-mono);font-variant-numeric:tabular-nums;min-width:4.5ch;text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:4px;align-content:start}
+.tile .v{font:500 1.25rem/1.2 var(--font-mono);font-variant-numeric:tabular-nums}
+.tile .k{font-size:.8125rem;color:var(--muted)}
+.tile.alert{border-color:var(--warn);background:var(--warn-tint)}
+.formula{font:500 .875rem/1.5 var(--font-mono);color:var(--muted)}
+
+/* pendências */
+.qs{margin:0;padding-left:22px;display:grid;gap:8px;max-width:65ch}
+.gloss{margin:0;display:grid;gap:10px}
+.gloss dt{font-weight:600}
+.gloss dd{margin:2px 0 0;color:var(--ink)}
+.sources{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.9375rem}
+.sources li{display:grid;gap:2px}
+.sources a{overflow-wrap:anywhere}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:.875rem;color:var(--muted)}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+
+/* v2: tabelas e fatos do contexto */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.tbl{width:100%;border-collapse:collapse;font-size:.875rem;min-width:520px}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-weight:600;color:var(--muted);font-size:.8125rem;background:var(--bg)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:640px){.facts{grid-template-columns:repeat(4,1fr)}}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:2px}
+.fact .v{font:600 1.375rem/1.1 var(--font-mono);font-variant-numeric:tabular-nums}
+.fact .k{font-size:.8125rem;color:var(--muted)}
+.pin-used{color:var(--muted)}
+.pin-free{color:var(--live);font-weight:600}
+.pin-prop{color:var(--accent);font-weight:600}
+.calc-grid select{width:100%;font:500 .9375rem var(--font-body);padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.issue{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}
+.issue:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-top">
+    <svg class="badge" viewBox="0 0 40 40" aria-hidden="true"><circle class="ys" cx="20" cy="20" r="19"/><circle class="rs" cx="20" cy="20" r="11"/></svg>
+    <p class="eyebrow">Pequi Mecânico · robô Marta · versão 2 com a documentação do núcleo</p>
+  </div>
+  <h1>Parada de emergência da Marta</h1>
+  <p class="lede">Os modos de parada, onde cortar a energia na árvore de alimentação real da Marta, o circuito que mantém o corte até alguém dar reset, as peças candidatas com números e o que ainda precisa ser conferido. Baseado no artigo da LARC 2023, no resumo de hardware do Servo Controller e nas issues #17 e #18 do repositório marta_hardware.</p>
+  <ul class="legend" aria-label="Como ler as marcações">
+    <li><span class="tag t-src">fonte</span><span>conferido em documento do núcleo, datasheet, e-Manual ou fabricante que cita a norma</span></li>
+    <li><span class="tag t-hi">alta confiança</span><span>conhecimento geral, sem fonte aberta aqui</span></li>
+    <li><span class="tag t-ded">deduzido</span><span>conclusão tirada das fontes</span></li>
+    <li><span class="tag t-chk">verificar</span><span>confirmar em bancada, no datasheet ou com o núcleo</span></li>
+  </ul>
+</header>
+
+<nav class="toc" aria-label="Seções">
+  <a href="#resumo">Resumo</a>
+  <a href="#contexto">Contexto</a>
+  <a href="#modos">Modos</a>
+  <a href="#selo">Selo</a>
+  <a href="#pecas">Peças</a>
+  <a href="#corrente">Corrente</a>
+  <a href="#firmware">Firmware</a>
+  <a href="#notas">Pendências</a>
+</nav>
+
+<!-- RESUMO -->
+<section id="resumo" aria-labelledby="h-resumo">
+  <h2 id="h-resumo">Resumo</h2>
+  <ol class="modes-sum">
+    <li><strong>Desligar tudo</strong> é a chave geral logo depois da bateria, onde hoje já existe o fusível de 15 A.</li>
+    <li><strong>Cortar só os atuadores</strong> é a parada de emergência. O corte entra entre o step-down de 15,5 V e a entrada de potência dos servos no Servo Controller. NUC e Teensy continuam ligados. <span class="tag t-src">fonte</span> <span class="tag t-ded">deduzido</span></li>
+    <li><strong>Parar os movimentos com telemetria completa</strong> é uma pausa por firmware (Cat. 2). Ela conversa com a placa de botões da issue #17. Para emergência, a IEC 60204-1 aceita apenas Cat. 0 ou Cat. 1. <span class="tag t-src">fonte</span></li>
+  </ol>
+  <div class="callouts">
+    <div class="callout c-stop">
+      <h3>Cortar os servos apaga a telemetria deles</h3>
+      <p>O MX-28AT tem conector TTL de 3 pinos (GND, VDD, DATA). A eletrônica interna vive do VDD e consome 100 mA em espera por servo, cerca de 2 A nos 20. Sem VDD, somem posição, temperatura e tensão lidas dos servos.</p>
+      <div class="tags"><span class="tag t-src">fonte</span><span class="tag t-ded">deduzido</span></div>
+    </div>
+    <div class="callout c-warn">
+      <h3>Humanoide sem torque cai</h3>
+      <p>Corte de energia e torque off derrubam a Marta. Teste o corte com suspensão ou gantry, ou use a Cat. 1, que agacha antes de cortar.</p>
+    </div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <h3>Dá para fazer agora</h3>
+      <p class="small">Marque o que já saiu. Fica salvo só neste navegador.</p>
+      <ul class="check" id="todo">
+        <li><label><input type="checkbox" id="t1"><span>Montar o circuito de comando com selo e reset em 5 V</span></label></li>
+        <li><label><input type="checkbox" id="t2"><span>Comprar o cogumelo (2 contatos NF) e o botão de reset</span></label></li>
+        <li><label><input type="checkbox" id="t3"><span>Ligar o sinal do e-stop à Teensy por optoacoplador (pino livre)</span></label></li>
+        <li><label><input type="checkbox" id="t4"><span>Escrever a máquina de estados: rodando, pausa, parada, reset</span></label></li>
+        <li><label><input type="checkbox" id="t5"><span>Implementar a pausa e o torque reduzido da issue #17 pelo barramento</span></label></li>
+        <li><label><input type="checkbox" id="t6"><span>Testar um corte inline entre o step-down e o JA12 com relé de bancada</span></label></li>
+        <li><label><input type="checkbox" id="t7"><span>Medir a corrente real com alicate DC durante caminhada e levantada</span></label></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Já dá para dimensionar</h3>
+      <ul class="plain">
+        <li>Trilho dos servos: 15,5 V, hoje protegido por fusível de 10 A</li>
+        <li>Pior caso de stall: 34 A nos 20 servos, 10,2 A por perna</li>
+        <li>Chave candidata: suportar pelo menos 10 A contínuos; 20 A cobre o limite do step-down</li>
+      </ul>
+      <h3>Sugestão de ordem</h3>
+      <p>Fase 1, bancada: comando com selo, relé ou contator inline e pausa por firmware. Fase 2, placa nova: controlador hot-swap com latch, INA226 e temporizador da Cat. 1.</p>
+      <p class="small">Perguntas que fecham o desenho em <a href="#notas">Pendências</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTEXTO -->
+<section id="contexto" aria-labelledby="h-contexto">
+  <h2 id="h-contexto">O que a documentação diz</h2>
+  <p>Números tirados do artigo da LARC 2023 e do resumo de hardware do Servo Controller (março de 2026). <span class="tag t-src">fonte</span></p>
+  <div class="facts">
+    <div class="fact"><span class="v">20</span><span class="k">servos MX-28AT</span></div>
+    <div class="fact"><span class="v">4</span><span class="k">barramentos TTL half-duplex</span></div>
+    <div class="fact"><span class="v">15,5 V</span><span class="k">trilho dos servos (step-down)</span></div>
+    <div class="fact"><span class="v">10 A</span><span class="k">fusível do ramo Dynamixel</span></div>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Bloco</th><th>O que existe</th><th>Relevância para o e-stop</th></tr></thead>
+    <tbody>
+      <tr><td>Bateria</td><td>2 LiPo 2S de 2400 mAh em série, 16,8 V carregadas; fusível de 15 A até os conversores</td><td>Chave geral entra aqui</td></tr>
+      <tr><td>NUC</td><td>Step-up para 19 V (400 W, 15 A), fusível de 7,5 A</td><td>Fica ligado no corte dos atuadores</td></tr>
+      <tr><td>Servos</td><td>Step-down para 15,5 V (300 W, 20 A), fusível de 10 A</td><td>Ponto do corte; 10 A é o teto prático atual</td></tr>
+      <tr><td>Lógica</td><td>LM2596 para 5 V (buffers, conversores de nível) e 3,3 V</td><td>Alimenta o circuito de selo (5 V)</td></tr>
+      <tr><td>Servo Controller</td><td>Teensy 4.0, 4× SN74LS241N, conversores de nível, 33 Ω em série no DATA, entradas JA3 (3,3 V), JA5 (5 V) e JA12 (rede “+12V” que vai ao VDD dos servos)</td><td>O corte pode ficar fora da placa, na linha que chega ao JA12</td></tr>
+      <tr><td>Barramentos</td><td>Perna esquerda 6, perna direita 6, braços 6, cabeça 2; Serial1, 2, 3 e 5 com TX_EN</td><td>Pior caso por barramento e risco de alimentação reversa pelo DATA</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Pinos da Teensy 4.0 no esquemático</h3>
+  <p class="small">Usados conforme a figura 3 do resumo de hardware. A proposta para o e-stop e a placa de botões usa só pinos marcados como livres e precisa ser confirmada com o esquemático atual. <span class="tag t-chk">verificar</span></p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Pino</th><th>Situação</th><th>Uso</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0, 1, 2</td><td class="pin-used">usado</td><td>RX1, TX1, TX_EN1</td></tr>
+      <tr><td class="num">7, 8, 9</td><td class="pin-used">usado</td><td>RX2, TX2, TX_EN2</td></tr>
+      <tr><td class="num">14, 15, 23</td><td class="pin-used">usado</td><td>TX3, RX3, TX_EN3</td></tr>
+      <tr><td class="num">20, 21, 22</td><td class="pin-used">usado</td><td>TX5, RX5, TX_EN5</td></tr>
+      <tr><td class="num">3</td><td class="pin-prop">proposta</td><td>ESTOP_SENSE: entrada do optoacoplador, pull-up 3,3 V</td></tr>
+      <tr><td class="num">4</td><td class="pin-prop">proposta</td><td>K1_EN: saída para o gate do Q1, pull-down externo</td></tr>
+      <tr><td class="num">5, 6, 10</td><td class="pin-prop">proposta</td><td>Botões da issue #17: segurar, torque fraco, modo jogo</td></tr>
+      <tr><td class="num">18, 19</td><td class="pin-free">livre</td><td>I2C0 (SDA0, SCL0); reservar para IMU e INA226</td></tr>
+      <tr><td class="num">11, 12, 13, 16, 17</td><td class="pin-free">livre</td><td>Reserva</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- MODOS -->
+<section id="modos" aria-labelledby="h-modos">
+  <h2 id="h-modos">Modos de parada</h2>
+  <p>Escolha um modo e veja o que continua ligado na árvore de energia da Marta. As categorias são da IEC 60204-1, conferidas em documentação de fabricantes que citam a norma. <span class="tag t-src">fonte</span></p>
+  <fieldset class="seg">
+    <legend class="sr">Modo de parada</legend>
+    <label><input type="radio" name="mode" value="run" checked><span>Rodando</span></label>
+    <label><input type="radio" name="mode" value="cat2"><span>Pausa · Cat. 2</span></label>
+    <label><input type="radio" name="mode" value="cat1"><span>Controlada · Cat. 1</span></label>
+    <label><input type="radio" name="mode" value="cat0"><span>Imediata · Cat. 0</span></label>
+    <label><input type="radio" name="mode" value="off"><span>Desligar tudo</span></label>
+  </fieldset>
+  <figure class="fig">
+    <svg id="arch" viewBox="0 0 360 300" role="img" aria-label="Árvore de energia da Marta. A bateria de 16,8 V passa pela chave geral e pelo fusível de 15 A e se divide em três ramos: step-up de 19 V para o NUC, LM2596 de 5 e 3,3 V para a Teensy e os buffers, e step-down de 15,5 V com fusível de 10 A para os servos. A nova chave high-side fica entre o step-down e os servos e é acionada pelo cogumelo.">
+      <defs>
+        <marker id="arr-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-on" d="M0 0 L10 5 L0 10 z"/></marker>
+        <marker id="arr-off" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-off" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+      <g id="b-bat" class="blk on"><rect x="95" y="4" width="170" height="32" rx="6"/><text class="t" x="180" y="25">Bateria 2×2S · 16,8 V</text></g>
+      <path id="w-1" class="w on" d="M180 36 V54"/>
+      <circle class="dot" cx="180" cy="54" r="3"/>
+      <circle class="dot" cx="180" cy="82" r="3"/>
+      <line id="sw-main" class="blade" x1="180" y1="82" x2="180" y2="54"/>
+      <text class="t s l" x="200" y="72">chave geral · fusível 15 A</text>
+      <path id="w-2" class="w on" d="M180 82 V96 M60 96 H300"/>
+      <circle class="jn" cx="180" cy="96" r="2.5"/>
+      <path id="w-l" class="w on" d="M60 96 V112"/>
+      <path id="w-m" class="w on" d="M180 96 V112"/>
+      <path id="w-r" class="w on" d="M300 96 V112"/>
+      <g id="b-up" class="blk on"><rect x="6" y="112" width="108" height="32" rx="6"/><text class="t" x="60" y="132">Step-up 19 V</text></g>
+      <g id="b-lm" class="blk on"><rect x="126" y="112" width="108" height="32" rx="6"/><text class="t" x="180" y="132">LM2596 5 / 3,3 V</text></g>
+      <g id="b-down" class="blk on"><rect x="246" y="112" width="108" height="32" rx="6"/><text class="t" x="300" y="132">Step-down 15,5 V</text></g>
+      <path id="w-l2" class="w on" d="M60 144 V164"/>
+      <path id="w-m2" class="w on" d="M180 144 V164"/>
+      <path id="w-r2" class="w on" d="M300 144 V164"/>
+      <text class="t s l" x="306" y="158">10 A</text>
+      <g id="b-nuc" class="blk on"><rect x="6" y="164" width="108" height="40" rx="6"/><text class="t" x="60" y="182">NUC</text><text class="t s" x="60" y="197">visão e decisão</text></g>
+      <g id="b-teensy" class="blk on"><rect x="126" y="164" width="108" height="40" rx="6"/><text class="t" x="180" y="182">Teensy + buffers</text><text class="t s" x="180" y="197">Servo Controller</text></g>
+      <g id="b-hs" class="blk on"><rect x="246" y="164" width="108" height="40" rx="6"/><text class="t" x="300" y="182">Chave high-side</text><text id="hs-sub" class="t s" x="300" y="197">nova · fechada</text></g>
+      <g aria-hidden="true"><circle class="ys" cx="350" cy="164" r="9"/><circle class="rs" cx="350" cy="164" r="5"/></g>
+      <path id="c-usb" class="ctl on" d="M114 184 H126"/>
+      <path id="c-en" class="ctl" d="M234 176 H244" marker-end="url(#arr-off)"/>
+      <path id="w-r3" class="w on" d="M300 204 V230"/>
+      <path id="c-data" class="ctl on" d="M180 205 V229"/>
+      <text class="t s r" x="174" y="222">4 barramentos</text>
+      <g id="b-servo" class="blk on"><rect x="126" y="230" width="228" height="64" rx="6"/><text class="t" x="240" y="250">20× MX-28AT · VDD 15,5 V</text></g>
+      <g id="b-stel" class="blk on"><rect x="150" y="260" width="180" height="24" rx="12"/><text class="t s" x="240" y="276">telemetria dos servos</text></g>
+    </svg>
+    <div class="legend-row" aria-hidden="true">
+      <span><i class="sw"></i>energia presente</span>
+      <span><i class="sw dead"></i>sem energia</span>
+      <span><i class="sw ctl"></i>comando ou dados ativos</span>
+    </div>
+    <figcaption>O círculo amarelo e vermelho marca onde o cogumelo atua. A seta EN é o firmware pedindo o corte; ele pode cortar, nunca religar. Valores de tensão, potência e fusíveis vêm do artigo da LARC 2023.</figcaption>
+  </figure>
+  <article class="card" id="modeCard" aria-live="polite">
+    <div class="mode-head">
+      <svg id="marta-fig" class="marta" viewBox="0 0 64 72" aria-hidden="true">
+        <line class="gnd-l" x1="4" y1="68" x2="60" y2="68"/>
+        <g id="p-stand"><circle cx="32" cy="10" r="6"/><path d="M32 16 V40 M32 22 L22 34 M32 22 L42 34 M32 40 L25 66 M32 40 L39 66"/></g>
+        <g id="p-crouch" style="display:none"><circle cx="32" cy="30" r="6"/><path d="M32 36 V50 M32 40 L23 49 M32 40 L41 49 M32 50 L22 57 L26 66 M32 50 L42 57 L38 66"/></g>
+        <g id="p-fallen" style="display:none"><circle cx="10" cy="61" r="5"/><path d="M16 62 H40 M24 62 L30 55 M32 62 L37 56 M40 62 L58 59 M40 62 L58 65"/></g>
+      </svg>
+      <div>
+        <h3 id="m-name">Rodando</h3>
+        <p id="m-norm" class="small">Operação normal.</p>
+      </div>
+    </div>
+    <dl class="kv">
+      <dt>Fica ligado</dt><dd><ul id="m-on"><li>Tudo</li></ul></dd>
+      <dt>Desliga</dt><dd><ul id="m-off"><li>Nada</li></ul></dd>
+      <dt>A Marta</dt><dd id="m-marta">Em operação.</dd>
+      <dt>Vale como emergência?</dt><dd id="m-em">Não se aplica.</dd>
+      <dt>Quem executa</dt><dd id="m-who">Não se aplica.</dd>
+      <dt>Quando usar</dt><dd id="m-use">Teste normal.</dd>
+    </dl>
+    <ol id="m-steps" class="timeline" hidden></ol>
+    <p id="m-note" class="small" hidden>No exemplo da ABB para Cat. 1, a parada é monitorada por tempo com um relé temporizador de segurança. <span class="tag t-src">fonte</span></p>
+  </article>
+</section>
+
+<!-- SELO -->
+<section id="selo" aria-labelledby="h-selo">
+  <h2 id="h-selo">Circuito de selo</h2>
+  <p>O cogumelo derruba o relé K1. Soltar o cogumelo não religa nada; só o reset religa. O firmware consegue derrubar K1, nunca religar. Esta é a versão Cat. 0, alimentada pelo 5 V do LM2596; ela não depende da corrente dos servos.</p>
+  <figure class="fig">
+    <svg id="selo-svg" viewBox="0 0 360 450" role="img" aria-label="Circuito de selo. 5 V passa pelo contato NF do cogumelo, depois pelo reset NA em paralelo com o contato de selo de K1, pela bobina de K1 com diodo de roda livre e pelo transistor Q1 até o GND. O contato K1-2 libera o estágio de potência. O segundo contato do cogumelo alimenta o optoacoplador que avisa a Teensy no pino 3.">
+      <text class="t s" x="120" y="13">5 V (LM2596)</text>
+      <line class="sym" x1="104" y1="24" x2="136" y2="24"/>
+      <path id="s-vp" class="w on" d="M120 24 V74"/>
+      <path id="s-vp2" class="w on" d="M136 24 H250 V74"/>
+      <circle class="dot" cx="120" cy="74" r="3"/><circle class="dot" cx="120" cy="126" r="3"/>
+      <line id="s1-blade" class="blade" x1="120" y1="126" x2="120" y2="74"/>
+      <circle class="dot" cx="250" cy="74" r="3"/><circle class="dot" cx="250" cy="126" r="3"/>
+      <line id="s1b-blade" class="blade" x1="250" y1="126" x2="250" y2="74"/>
+      <line class="link" x1="104" y1="96" x2="246" y2="96"/>
+      <g id="mush"><circle class="ys" cx="82" cy="96" r="15"/><path class="rs" d="M86 84 A12 12 0 0 0 86 108 Z"/><line class="stem" x1="86" y1="96" x2="104" y2="96"/></g>
+      <text class="t s l" x="146" y="114">S1 cogumelo</text>
+      <text class="t s l" x="146" y="127">contato NF</text>
+      <text class="t s l" x="262" y="114">S1b sinal</text>
+      <text class="t s l" x="262" y="127">contato NF</text>
+      <path id="s-s1out" class="w on" d="M120 126 V146"/>
+      <path id="s-brk" class="w on" d="M120 146 V158"/>
+      <g id="brk-mark" style="display:none"><text class="t stop" x="120" y="157">✕</text><text class="t s l stop" x="132" y="156">rompido</text></g>
+      <path id="s-a" class="w on" d="M120 158 V172 M70 172 H200 M70 172 V196 M200 172 V196"/>
+      <circle class="jn" cx="120" cy="172" r="2.5"/>
+      <circle class="dot" cx="70" cy="196" r="3"/><circle class="dot" cx="70" cy="236" r="3"/>
+      <line id="s2-blade" class="blade" x1="70" y1="236" x2="88" y2="204"/>
+      <text class="t s r" x="58" y="212">S2 reset</text>
+      <text class="t s r" x="58" y="225">botão NA</text>
+      <circle class="dot" cx="200" cy="196" r="3"/><circle class="dot" cx="200" cy="236" r="3"/>
+      <line id="k1a-blade" class="blade" x1="200" y1="236" x2="200" y2="196"/>
+      <text class="t s l" x="222" y="212">K1 selo</text>
+      <text class="t s l" x="222" y="225">contato NA</text>
+      <path id="s-ro" class="w" d="M70 236 V256 H120"/>
+      <path id="s-ko" class="w on" d="M200 236 V256 H120"/>
+      <circle class="jn" cx="120" cy="256" r="2.5"/>
+      <path id="s-b" class="w on" d="M120 256 V280 M120 268 H80 V292"/>
+      <circle class="jn" cx="120" cy="268" r="2.5"/>
+      <rect id="coil" class="coil on" x="104" y="280" width="32" height="44" rx="3"/>
+      <text class="t" x="120" y="306">K1</text>
+      <line class="sym" x1="72" y1="292" x2="88" y2="292"/>
+      <polygon class="diode" points="72,306 88,306 80,292"/>
+      <text class="t s r" x="68" y="303">D1</text>
+      <path id="s-cb" class="w on" d="M120 324 V352 M80 306 V336 H120"/>
+      <circle class="jn" cx="120" cy="336" r="2.5"/>
+      <rect id="q1" class="part on" x="104" y="352" width="32" height="40" rx="4"/>
+      <text class="t" x="120" y="376">Q1</text>
+      <text class="t s l" x="10" y="362">EN · pino 4*</text>
+      <path id="s-g" class="w on" d="M14 372 H104"/>
+      <circle class="jn" cx="64" cy="372" r="2.5"/>
+      <path class="w" d="M64 372 V384 M64 408 V428 H106"/>
+      <rect class="part" x="59" y="384" width="10" height="24"/>
+      <text class="t s l" x="74" y="400">Rpd</text>
+      <path id="s-src" class="w on" d="M120 392 V428"/>
+      <path class="sym" d="M104 428 H136 M110 434 H130 M116 440 H124"/>
+      <line class="link" x1="136" y1="300" x2="284" y2="296"/>
+      <text class="t s" x="290" y="242">sinal EN</text>
+      <path id="s-ens" class="w on" d="M290 248 V270"/>
+      <circle class="dot" cx="290" cy="270" r="3"/><circle class="dot" cx="290" cy="318" r="3"/>
+      <line id="k1b-blade" class="blade" x1="290" y1="318" x2="290" y2="270"/>
+      <text class="t s l" x="304" y="298">K1-2</text>
+      <text class="t s l" x="304" y="311">NA</text>
+      <path id="s-eo" class="w on" d="M290 318 V344"/>
+      <rect id="pstage" class="part on" x="232" y="344" width="116" height="44" rx="6"/>
+      <text class="t" x="290" y="362">estágio de</text>
+      <text class="t" x="290" y="378">potência 15,5 V</text>
+      <path id="s-sv" class="w on" d="M290 388 V410"/>
+      <text id="servo-lbl" class="t s" x="290" y="426">servos energizados</text>
+      <path id="s-op" class="w on" d="M250 126 V150"/>
+      <rect id="opto" class="part on" x="228" y="150" width="122" height="40" rx="6"/>
+      <text class="t" x="289" y="167">opto → pino 3*</text>
+      <text class="t s" x="289" y="182">ESTOP_SENSE</text>
+    </svg>
+    <figcaption>Verde: fio com tensão. Bobina verde: corrente passando. K1 e K1-2 são contatos do mesmo relé; S1 e S1b são os dois contatos do mesmo cogumelo. *Pinos propostos, a confirmar no esquemático. O retorno do LED do opto ao GND foi omitido.</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3>Simulador</h3>
+    <div class="ctrls">
+      <button type="button" id="b-estop" class="btn btn-stop" aria-pressed="false">Apertar cogumelo</button>
+      <button type="button" id="b-reset" class="btn btn-reset">Reset (segure)</button>
+      <button type="button" id="b-en" class="btn" aria-pressed="true">Firmware EN: ligado</button>
+      <button type="button" id="b-pw" class="btn" aria-pressed="true">Energia: ligada</button>
+    </div>
+    <div class="faults">
+      <span class="small">Defeitos:</span>
+      <button type="button" id="b-brk" class="btn btn-sm" aria-pressed="false">Fio da cadeia rompido</button>
+      <button type="button" id="b-stk" class="btn btn-sm" aria-pressed="false">Reset preso</button>
+      <button type="button" id="b-restart" class="btn btn-sm">Recomeçar</button>
+    </div>
+    <div class="status" aria-live="polite">
+      <div><span>Cadeia do cogumelo</span><span id="st-chain" class="pill p-ok">fechada</span></div>
+      <div><span>Relé K1</span><span id="st-k1" class="pill p-ok">ligado, selado</span></div>
+      <div><span>Saída ENABLE</span><span id="st-en" class="pill p-ok">liberada</span></div>
+      <div><span>Pino 3 da Teensy (e-stop)</span><span id="st-gpio" class="pill p-ok">normal</span></div>
+      <div><span>INA226 depois da chave</span><span id="st-meas" class="pill p-ok">15,5 V presente</span></div>
+      <div><span>Servos</span><span id="st-servo" class="pill p-ok">energizados</span></div>
+    </div>
+    <h3>O que aconteceu</h3>
+    <ul id="log" class="log" aria-live="polite"><li>Estado inicial: Marta liberada, K1 ligado e selado.</li></ul>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <h3>Experimente</h3>
+      <ol class="steps">
+        <li>Aperte o cogumelo. K1 cai e os servos ficam sem energia.</li>
+        <li>Gire para soltar. Nada religa.</li>
+        <li>Segure o Reset. K1 liga e continua ligado depois que você solta.</li>
+        <li>Desligue e religue o EN. O firmware derruba K1, mas não religa.</li>
+        <li>Desligue e religue a energia. A Marta não volta sozinha.</li>
+        <li>Ligue “Fio da cadeia rompido”. K1 cai, e o pino do e-stop nem percebe.</li>
+        <li>Ligue “Reset preso” e repita os passos 1 e 2.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Para o esquema de verdade</h3>
+      <ul class="notes">
+        <li>O e-stop tem prioridade sobre qualquer outro comando, em todos os modos, e o reset não pode religar a máquina sozinho. <span class="tag t-src">fonte</span></li>
+        <li>D1 em antiparalelo com a bobina protege o Q1 do pico de tensão no desligamento. <span class="tag t-hi">alta confiança</span></li>
+        <li>Pull-down no gate do Q1: os pinos da Teensy 4.0 iniciam como entrada com keeper, e o EN precisa começar desligado. <span class="tag t-src">fonte</span></li>
+        <li>Pull-up do opto em 3,3 V: os pinos da Teensy 4.0 não toleram 5 V. Na Bluepill, prefira também 3,3 V. <span class="tag t-src">fonte</span></li>
+        <li>K1 é um relé de sinal. O contato K1-2 só aciona o estágio de potência, por onde passa a corrente dos servos.</li>
+        <li>Para a Cat. 1, entra um temporizador com atraso no desligamento entre o selo e o EN. <span class="tag t-ded">deduzido</span></li>
+        <li>É uma base para testes, sem certificação (ISO 13849). Relés de segurança comerciais, como a linha PNOZ da Pilz, fazem a mesma função com redundância. <span class="tag t-hi">alta confiança</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PEÇAS -->
+<section id="pecas" aria-labelledby="h-pecas">
+  <h2 id="h-pecas">Peças compatíveis com a Marta</h2>
+  <p>Filtradas pelos números da documentação: trilho de 15,5 V, bateria de até 16,8 V, fusível de 10 A no ramo dos servos e lógica em 5 V e 3,3 V. Faixas conferidas em datasheet estão marcadas como fonte; o resto precisa de conferência antes da compra.</p>
+  <div class="split">
+    <div class="card">
+      <h3>Comando: dá para comprar já</h3>
+      <ul class="part-list">
+        <li><strong>Cogumelo de emergência</strong><span>22 mm, vermelho com fundo amarelo, trava e solta girando, 2 contatos NF. Famílias: Schneider Harmony XB4/XB5, Omron A22E, genéricos LA38.</span><span class="tags"><span class="tag t-hi">alta confiança</span><span class="tag t-chk">verificar contatos</span></span></li>
+        <li><strong>Reset</strong><span>Botão momentâneo NA, azul.</span><span class="tags"><span class="tag t-hi">alta confiança</span></span></li>
+        <li><strong>K1, relé de sinal 5 V</strong><span>Pelo menos 2 contatos NA, bobina de 5 V no LM2596. O LM2596 do Servo Controller aguenta até 3 A, folga para a bobina.</span><span class="tags"><span class="tag t-src">fonte</span><span class="tag t-chk">verificar corrente da bobina</span></span></li>
+        <li><strong>Q1, D1, Rpd</strong><span>MOSFET N de nível lógico (conduz com 3,3 V no gate) ou NPN; 1N4148; pull-down no gate.</span><span class="tags"><span class="tag t-chk">verificar Rds(on) a 3,3 V</span></span></li>
+        <li><strong>Optoacoplador</strong><span>PC817 ou equivalente, pull-up de 3,3 V no lado da Teensy.</span><span class="tags"><span class="tag t-hi">alta confiança</span></span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Medição e chave geral</h3>
+      <ul class="part-list">
+        <li><strong>INA226</strong><span>Barramento de 0 a 36 V: cobre os 15,5 V do trilho e os 16,8 V da bateria. I2C com 16 endereços entre 0x40 e 0x4F. A IMU BNO080 usa um endereço nessa mesma faixa, então fixe o INA226 em outro e confira.</span><span class="tags"><span class="tag t-src">fonte</span><span class="tag t-chk">verificar endereço da IMU</span></span></li>
+        <li><strong>Chave geral</strong><span>Conector antifaísca XT90-S como “puxe para desligar” ou seccionadora DC, para os 15 A do fusível principal.</span><span class="tags"><span class="tag t-hi">alta confiança</span><span class="tag t-chk">verificar corrente nominal</span></span></li>
+        <li><strong>Fusíveis</strong><span>Manter os três atuais (15, 7,5 e 10 A). A chave nova não substitui o fusível de 10 A.</span><span class="tags"><span class="tag t-src">fonte</span></span></li>
+      </ul>
+    </div>
+  </div>
+  <h3>Estágio de potência no trilho de 15,5 V</h3>
+  <div class="opts">
+    <div class="card">
+      <div class="opt-head"><span class="pick">fase 1: bancada</span><h3>Relé ou contator DC inline</h3></div>
+      <dl class="spec">
+        <dt>Onde</dt><dd>na linha entre o step-down e o JA12, sem mexer na placa</dd>
+        <dt>Corrente</dt><dd>contato DC de 20 A ou mais</dd>
+        <dt>Inrush</dt><dd>não limita</dd>
+        <dt>Cuidados</dt><dd>15,5 V passa do ponto de teste comum de relés automotivos (14 V); bobina, peso e trepidação em quedas</dd>
+      </dl>
+      <div class="tags"><span class="tag t-chk">verificar especificação DC do contato</span></div>
+    </div>
+    <div class="card">
+      <div class="opt-head"><span class="pick">fase 2: placa nova</span><h3>Hot-swap com N-MOSFET (TI LM5069-1)</h3></div>
+      <dl class="spec">
+        <dt>Tensão</dt><dd>9 a 80 V; o trilho de 15,5 V cabe</dd>
+        <dt>Inrush</dt><dd>limita, com limite de potência no MOSFET</dd>
+        <dt>Após falha</dt><dd>a -1 trava desligada; a -2 religa sozinha em ciclos e não serve para e-stop</dd>
+        <dt>Corrente</dt><dd>definida pelo MOSFET e pelo resistor de sensoriamento</dd>
+      </dl>
+      <div class="tags"><span class="tag t-src">fonte</span><span class="tag t-ded">deduzido: usar a -1</span></div>
+    </div>
+    <div class="card">
+      <div class="opt-head"><span class="pick">alternativa barata</span><h3>P-MOSFET high-side com driver</h3></div>
+      <dl class="spec">
+        <dt>Tensão</dt><dd>bateria até 16,8 V; zener no gate para não passar o Vgs máximo</dd>
+        <dt>Inrush</dt><dd>só limitando a subida do gate</dd>
+        <dt>Cuidados</dt><dd>dissipação I²·Rds(on) com até 10 A; SOA ao chavear</dd>
+      </dl>
+      <div class="tags"><span class="tag t-chk">verificar no datasheet</span></div>
+    </div>
+    <div class="card">
+      <div class="opt-head"><span class="pick">só para a cabeça</span><h3>eFuse (TI TPS2663)</h3></div>
+      <dl class="spec">
+        <dt>Tensão</dt><dd>4,5 a 60 V</dd>
+        <dt>Corrente</dt><dd>até 6 A por CI: cobre a cabeça (2 servos, 3,4 A de stall), não uma perna (10,2 A)</dd>
+        <dt>Extras</dt><dd>IMON para medir corrente; MODE para travar após falha</dd>
+      </dl>
+      <div class="tags"><span class="tag t-src">fonte</span><span class="tag t-ded">deduzido</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CORRENTE -->
+<section id="corrente" aria-labelledby="h-corrente">
+  <h2 id="h-corrente">Corrente de pico</h2>
+  <p>O MX-28 tem stall de 1,7 A a 14,8 V segundo o e-Manual. A Marta roda a 15,5 V, acima da faixa de 10 a 14,8 V do fabricante, então 1,7 A é a referência mais próxima e não um valor medido. <span class="tag t-src">fonte</span> <span class="tag t-chk">verificar</span></p>
+  <div class="card">
+    <h3>Conta rápida</h3>
+    <div class="calc-grid">
+      <label for="c-bus">Barramento</label>
+      <select id="c-bus">
+        <option value="20" selected>Todos (20)</option>
+        <option value="6">Perna esquerda (6)</option>
+        <option value="6">Perna direita (6)</option>
+        <option value="6">Braços (6)</option>
+        <option value="2">Cabeça (2)</option>
+      </select>
+      <label for="c-n">Número de servos</label><input id="c-n" type="number" inputmode="numeric" min="0" step="1" value="20">
+      <label for="c-i">Stall por servo (A)</label><input id="c-i" type="number" inputmode="decimal" min="0" step="0.1" value="1.7">
+      <label for="c-v">Tensão do trilho (V)</label><input id="c-v" type="number" inputmode="decimal" min="0" step="0.1" value="15.5">
+      <label for="c-f">Fusível do ramo (A)</label><input id="c-f" type="number" inputmode="decimal" min="0" step="0.5" value="10">
+      <label for="c-r">Resistência da chave (mΩ)</label><input id="c-r" type="number" inputmode="decimal" min="0" step="1" value="31">
+      <div class="range-row">
+        <label for="c-k">Servos em esforço ao mesmo tempo</label>
+        <input id="c-k" type="range" min="10" max="100" step="10" value="100">
+        <output id="c-k-out" for="c-k">100%</output>
+      </div>
+    </div>
+    <div class="tiles" aria-live="polite">
+      <div class="tile"><span class="k">Corrente de pior caso</span><span class="v" id="r-i">—</span></div>
+      <div class="tile" id="t-fuse"><span class="k">Em relação ao fusível</span><span class="v" id="r-fuse">—</span></div>
+      <div class="tile"><span class="k">Potência no trilho</span><span class="v" id="r-p">—</span></div>
+      <div class="tile"><span class="k">Dissipação numa chave única</span><span class="v" id="r-psw">—</span></div>
+      <div class="tile" id="t-ef"><span class="k">TPS2663 em paralelo (mínimo, sem margem)</span><span class="v" id="r-ef">—</span></div>
+      <div class="tile"><span class="k">Corrente de espera (100 mA/servo)</span><span class="v" id="r-sb">—</span></div>
+    </div>
+    <p class="formula">I = N × I<sub>stall</sub> × fração · P = V × I · P<sub>chave</sub> = I² × R · espera = N × 0,1 A</p>
+    <p class="small">Passar do fusível no pior caso é esperado: todos em stall ao mesmo tempo é improvável, e o fusível atual mostra o que a Marta consome na prática. A medição com alicate DC fecha a dúvida. 31 mΩ é o FET integrado do TPS2663; troque pelo Rds(on) do MOSFET candidato.</p>
+  </div>
+</section>
+
+<!-- FIRMWARE -->
+<section id="firmware" aria-labelledby="h-firmware">
+  <h2 id="h-firmware">Firmware e placa de botões</h2>
+  <p>A issue #17 pede três botões: manter a Marta reta com torque, torque bem fraco e ligar ou desligar o modo jogo, tudo por software. Eles cabem na mesma máquina de estados do e-stop. <span class="tag t-src">fonte</span></p>
+  <div class="split">
+    <div class="card">
+      <h3>Máquina de estados</h3>
+      <ol class="steps">
+        <li><strong>RODANDO:</strong> modo jogo ou teste.</li>
+        <li><strong>PAUSA (Cat. 2):</strong> botão “segurar”: Goal Position = posição atual, torque ligado.</li>
+        <li><strong>TORQUE FRACO:</strong> botão da issue #17: reduzir o limite de torque para manusear a Marta.</li>
+        <li><strong>PARADA:</strong> pino 3 ativo: parar de transmitir, pôr todos os TX_EN em recepção, desligar K1_EN, registrar.</li>
+        <li><strong>RESET:</strong> só depois do reset físico; reler os servos e voltar para PAUSA, nunca direto para RODANDO.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Recursos dos MX-28</h3>
+      <ul class="notes">
+        <li>No firmware de Protocolo 1.0, o torque se limita pelo Torque Limit (endereço 34) e pelo Max Torque (14). <span class="tag t-src">fonte</span></li>
+        <li>O firmware MX(2.0) traz PWM Control Mode e Bus Watchdog. O PWM da issue #17 já existe dentro do servo, sem PWM externo. <span class="tag t-src">fonte</span> <span class="tag t-ded">deduzido</span></li>
+        <li>O Bus Watchdog para o servo se a comunicação some, uma camada extra se a Teensy travar. Depende de qual firmware os servos da Marta têm. <span class="tag t-chk">verificar</span></li>
+        <li>Na parada, os buffers continuam com 5 V e podem empurrar corrente pelo DATA para servos sem VDD. Deixar todos os TX_EN em recepção e medir o VDD do servo com o trilho cortado. <span class="tag t-ded">deduzido</span> <span class="tag t-chk">verificar na bancada</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PENDÊNCIAS -->
+<section id="notas" aria-labelledby="h-notas">
+  <h2 id="h-notas">Pendências</h2>
+  <div class="card">
+    <h3>Inconsistências nos documentos</h3>
+    <p class="small">Formuladas como perguntas para os membros mais antigos do núcleo.</p>
+    <div class="issue"><strong>15,5 V nos servos</strong><span>O artigo diz que a equipe alimenta os MX-28 com 15,5 V, acima dos 14,8 V do e-Manual. Isso continua? Afeta a escolha de relé e MOSFET e a vida útil dos servos.</span></div>
+    <div class="issue"><strong>Rede “+12V” no JA12</strong><span>O esquemático do Servo Controller rotula o VDD dos servos como +12V. É só nome da rede ou o trilho mudou?</span></div>
+    <div class="issue"><strong>3 ou 4 barramentos</strong><span>Um trecho do artigo cita 3 seriais em uso (pernas e braços com cabeça); outro cita 4 barramentos. O esquemático atual mostra 4 (Serial1, 2, 3 e 5).</span></div>
+    <div class="issue"><strong>LM2596 “de 12 V”</strong><span>O artigo descreve LM2596 de 12 V para 5 V e 3,3 V, mas a bateria tem 16,8 V. De onde vem a entrada de 12 V?</span></div>
+  </div>
+  <div class="card">
+    <h3>Perguntas para fechar o desenho</h3>
+    <ol class="qs">
+      <li>Qual firmware os MX-28 da Marta usam: Protocolo 1.0 ou MX(2.0)?</li>
+      <li>Qual a corrente real do ramo dos servos medida com alicate DC durante caminhada e levantada?</li>
+      <li>As baterias têm BMS? Qual conector a bateria usa hoje?</li>
+      <li>O e-stop entra na placa nova da issue #18 ou num módulo à parte?</li>
+      <li>Onde o cogumelo fica no corpo de um KidSize sem atrapalhar a caminhada?</li>
+      <li>Algum regulamento das competições da Marta exige um formato de e-stop? Não verifiquei.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Fontes</h3>
+    <ul class="sources">
+      <li><span>Bordado et al., Projeto eletrônico para um robô humanoide autônomo que joga futebol (LARC 2023)</span><span class="small">Árvore de energia, fusíveis, MX-28AT, 4 barramentos, SN74LS241.</span></li>
+      <li><span>Documentação técnica: Placa de controle para servomotores Dynamixel (27/03/2026)</span><span class="small">Teensy 4.0, pinos, PPTC 1 A, LM2596, entradas JA3, JA5 e JA12.</span></li>
+      <li><span>Issues #17 e #18 do repositório HumanoidPequi/marta_hardware</span><span class="small">Placa de botões; Bluepill com HDSEL e limitação do conversor passivo a 1 Mbps.</span></li>
+      <li><a href="https://emanual.robotis.com/docs/en/dxl/mx/mx-28/">ROBOTIS e-Manual, MX-28</a><span class="small">10 a 14,8 V; stall 1,7 A a 14,8 V; 100 mA em espera; GND, VDD, DATA; Torque Limit.</span></li>
+      <li><a href="https://emanual.robotis.com/docs/en/dxl/mx/mx-28-2/">ROBOTIS e-Manual, MX-28(2.0)</a><span class="small">PWM Control Mode, Bus Watchdog, Protocolos 1.0 e 2.0.</span></li>
+      <li><a href="https://www.manualslib.com/manual/1291620/Jvl-Mac050.html?page=271">Manual JVL MAC050, citando a EN 60204-1</a><span class="small">E-stop só como Cat. 0 ou 1; reset não religa.</span></li>
+      <li><a href="https://www.pilz.com/en-INT/support/faq/standards/articles/180045">Pilz, FAQ sobre a ISO 13850</a><span class="small">Reset por ação humana no próprio dispositivo.</span></li>
+      <li><a href="https://library.e.abb.com/public/bae3e0016949415bb18183352908074f/EN_Techn.description_ACS580_EN_3AUA0000192908_RevA.pdf">ABB, e-stop Cat. 1 com o ACS580</a><span class="small">Parada monitorada por tempo.</span></li>
+      <li><a href="https://www.ti.com/product/LM5069">TI, LM5069</a> · <a href="https://www.ti.com/product/TPS2663">TPS2663</a> · <a href="https://www.ti.com/product/INA226">INA226</a> · <a href="https://www.ti.com/product/TXS0104E">TXS0104E</a><span class="small">Faixas de tensão, corrente e taxa de dados.</span></li>
+      <li><a href="https://www.pjrc.com/store/teensy40.html">PJRC, Teensy 4.0</a><span class="small">Pinos não toleram 5 V; iniciam com keeper.</span></li>
+    </ul>
+  </div>
+</section>
+
+<footer>Versão 2, de 28/11/2026, para discussão no núcleo. Antes de fabricar, confira os datasheets, o e-Manual e a norma.</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var byId = function(id){ return document.getElementById(id); };
+
+  /* ---------- navegação ---------- */
+  var nav = document.querySelector('.toc');
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var sections = links.map(function(a){ return byId(a.getAttribute('href').slice(1)); });
+  function markNav(i){
+    links.forEach(function(a, j){ if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    var a = links[i];
+    if (a && nav){
+      var left = Math.max(0, a.offsetLeft - 16);
+      try { nav.scrollTo({ left: left, behavior: 'smooth' }); } catch (e) { nav.scrollLeft = left; }
+    }
+  }
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ var i = sections.indexOf(e.target); if (i >= 0) markNav(i); } });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    sections.forEach(function(s){ if (s) io.observe(s); });
+  }
+
+  /* ---------- checklist ---------- */
+  var KEY = 'marta-estop-checklist-v2';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  Array.prototype.forEach.call(document.querySelectorAll('#todo input[type="checkbox"]'), function(cb){
+    cb.checked = !!saved[cb.id];
+    cb.addEventListener('change', function(){
+      saved[cb.id] = cb.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+
+  /* ---------- modos ---------- */
+  var ON = 'on', OFF = 'off', CUT = 'cut';
+  var ALL_ON = { bat: ON, up: ON, lm: ON, down: ON, nuc: ON, teensy: ON, hs: ON, servo: ON, stel: ON };
+  var CUT_SERVOS = { bat: ON, up: ON, lm: ON, down: ON, nuc: ON, teensy: ON, hs: CUT, servo: OFF, stel: OFF };
+  var WIRES = ['w-1', 'w-2', 'w-l', 'w-m', 'w-r', 'w-l2', 'w-m2', 'w-r2', 'w-r3'];
+  var MODES = {
+    run:  { main: true,  blocks: ALL_ON, dead: [], hs: 'nova · fechada', en: false, data: true, usb: true },
+    cat2: { main: true,  blocks: ALL_ON, dead: [], hs: 'nova · fechada', en: false, data: true, usb: true, emph: true },
+    cat1: { main: true,  blocks: CUT_SERVOS, dead: ['w-r3'], hs: 'aberta após a pose', en: true, data: false, usb: true },
+    cat0: { main: true,  blocks: CUT_SERVOS, dead: ['w-r3'], hs: 'aberta', en: false, data: false, usb: true },
+    off:  { main: false, blocks: { bat: ON, up: OFF, lm: OFF, down: OFF, nuc: OFF, teensy: OFF, hs: OFF, servo: OFF, stel: OFF },
+            dead: ['w-2', 'w-l', 'w-m', 'w-r', 'w-l2', 'w-m2', 'w-r2', 'w-r3'], hs: 'sem energia', en: false, data: false, usb: false }
+  };
+  var INFO = {
+    run: { name: 'Rodando', norm: 'Operação normal.',
+      on: ['NUC, Teensy e buffers', '20 servos (motor e eletrônica)', 'Telemetria completa'], off: ['Nada'],
+      marta: 'Em operação.', pose: 'stand', em: 'Não se aplica.', who: 'Não se aplica.', use: 'Teste normal ou modo jogo.' },
+    cat2: { name: 'Pausa (Cat. 2)', norm: 'IEC 60204-1, Cat. 2: parada controlada mantendo a energia.',
+      on: ['NUC, Teensy e buffers', 'Servos energizados', 'Telemetria dos servos e do cérebro'], off: ['Movimento, por comando'],
+      marta: 'Com “segurar posição” (issue #17), fica reta. Com torque fraco ou desligado, cede ou cai.', pose: 'stand',
+      em: 'Não. Para emergência, a IEC 60204-1 aceita só Cat. 0 ou Cat. 1.',
+      who: 'Firmware, pelos 4 barramentos. Se a Teensy ou um barramento travar, a pausa não acontece; o Bus Watchdog do MX(2.0) ajudaria, se disponível.',
+      use: 'Ler dados, ajustar parâmetros, segurar a Marta para inspeção.' },
+    cat1: { name: 'Parada controlada (Cat. 1)', norm: 'IEC 60204-1, Cat. 1: para de forma controlada com energia e só então corta.',
+      on: ['NUC, Teensy e buffers', 'Telemetria do cérebro: IMU, bateria, logs'], off: ['20 servos e a telemetria deles, depois do corte'],
+      marta: 'Agacha e depois fica sem torque.', pose: 'crouch', em: 'Sim, Cat. 1.',
+      who: 'O firmware faz a pose. Um temporizador em hardware abre a chave depois de um tempo máximo, mesmo que o firmware trave.',
+      use: 'E-stop do dia a dia, quando dá tempo de agachar.',
+      steps: ['Cogumelo apertado: o pino 3 avisa a Teensy e o temporizador começa a contar.',
+              'A Teensy leva a Marta à pose segura, com os servos ainda em 15,5 V.',
+              'O temporizador vence e a chave high-side abre.',
+              'NUC, Teensy e logs continuam ligados.'] },
+    cat0: { name: 'Corte imediato (Cat. 0)', norm: 'IEC 60204-1, Cat. 0: corta na hora a energia dos atuadores.',
+      on: ['NUC, Teensy e buffers', 'Telemetria do cérebro'], off: ['20 servos e a telemetria deles'],
+      marta: 'Cai na hora. Teste com suspensão.', pose: 'fallen', em: 'Sim, Cat. 0.',
+      who: 'Hardware: o cogumelo derruba o selo e a chave entre o step-down e o JA12 abre. Não passa pela Teensy.',
+      use: 'Algo fora de controle: servo disparado, cheiro de queimado, alguém perto demais.' },
+    off: { name: 'Desligar tudo', norm: 'Seccionamento pela chave geral. Não é uma categoria de parada.',
+      on: ['Nada depois da chave geral'], off: ['Tudo, inclusive NUC e Teensy'],
+      marta: 'Cai.', pose: 'fallen', em: 'Não substitui o e-stop.', who: 'Chave geral, à mão.',
+      use: 'Fim de teste, transporte, troca de bateria, mexer na fiação.' }
+  };
+  function setState(el, st){ el.classList.remove(ON, OFF, CUT); if (st) el.classList.add(st); }
+  function fillList(el, items){
+    el.textContent = '';
+    items.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; el.appendChild(li); });
+  }
+  function renderMode(m){
+    var M = MODES[m], I = INFO[m];
+    Object.keys(M.blocks).forEach(function(k){ setState(byId('b-' + k), M.blocks[k]); });
+    WIRES.forEach(function(id){ byId(id).classList.toggle(ON, M.dead.indexOf(id) === -1); });
+    var blade = byId('sw-main');
+    blade.setAttribute('x2', M.main ? '180' : '196');
+    blade.setAttribute('y2', M.main ? '54' : '60');
+    byId('hs-sub').textContent = M.hs;
+    var en = byId('c-en');
+    en.classList.toggle(ON, M.en);
+    en.setAttribute('marker-end', M.en ? 'url(#arr-on)' : 'url(#arr-off)');
+    byId('c-usb').classList.toggle(ON, M.usb);
+    var d = byId('c-data');
+    d.classList.toggle(ON, M.data);
+    d.classList.toggle('emph', !!M.emph);
+    byId('m-name').textContent = I.name;
+    byId('m-norm').textContent = I.norm;
+    fillList(byId('m-on'), I.on);
+    fillList(byId('m-off'), I.off);
+    byId('m-marta').textContent = I.marta;
+    byId('m-em').textContent = I.em;
+    byId('m-who').textContent = I.who;
+    byId('m-use').textContent = I.use;
+    ['stand', 'crouch', 'fallen'].forEach(function(p){ byId('p-' + p).style.display = (p === I.pose) ? '' : 'none'; });
+    byId('marta-fig').classList.toggle('fallen', I.pose === 'fallen');
+    var st = byId('m-steps');
+    if (I.steps){ fillList(st, I.steps); st.hidden = false; } else { st.textContent = ''; st.hidden = true; }
+    byId('m-note').hidden = (m !== 'cat1');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="mode"]'), function(r){
+    r.addEventListener('change', function(){ if (r.checked) renderMode(r.value); });
+  });
+  var checked = document.querySelector('input[name="mode"]:checked');
+  renderMode(checked ? checked.value : 'run');
+
+  /* ---------- simulador do selo ---------- */
+  var INITIAL = { power: true, pressed: false, broken: false, en: true, held: false, stuck: false, k1: true };
+  var S = Object.assign({}, INITIAL);
+  function solve(s){
+    var chain = s.power && !s.pressed && !s.broken;
+    var rst = s.held || s.stuck;
+    var k1 = chain && s.en && (rst || s.k1);
+    return { chain: chain, rst: rst, k1: k1 };
+  }
+  function on(id, v){ byId(id).classList.toggle(ON, !!v); }
+  function blade(id, px, py, closed, ox, oy, cx, cy){
+    var b = byId(id);
+    b.setAttribute('x1', px); b.setAttribute('y1', py);
+    b.setAttribute('x2', closed ? cx : ox); b.setAttribute('y2', closed ? cy : oy);
+  }
+  function pill(id, text, kind){
+    var el = byId(id);
+    el.textContent = text;
+    el.className = 'pill ' + (kind === 'ok' ? 'p-ok' : kind === 'stop' ? 'p-stop' : 'p-mute');
+  }
+  function renderSim(){
+    var r = solve(S), k1 = S.k1, chain = r.chain, rst = r.rst, vp = S.power;
+    on('s-vp', vp); on('s-vp2', vp);
+    on('s-s1out', vp && !S.pressed);
+    on('s-brk', vp && !S.pressed);
+    byId('s-brk').style.display = S.broken ? 'none' : '';
+    byId('brk-mark').style.display = S.broken ? '' : 'none';
+    on('s-a', chain);
+    on('s-ro', chain && rst);
+    on('s-ko', chain && k1);
+    var nodeB = chain && (rst || k1);
+    on('s-b', nodeB);
+    var coilOn = nodeB && S.en && vp;
+    byId('coil').classList.toggle(ON, coilOn);
+    on('s-cb', coilOn); on('s-src', coilOn);
+    on('s-g', vp && S.en);
+    byId('q1').classList.toggle(ON, vp && S.en);
+    on('s-op', vp && !S.pressed);
+    byId('opto').classList.toggle(ON, vp && !S.pressed);
+    blade('s1-blade', 120, 126, !S.pressed, 138, 82, 120, 74);
+    blade('s1b-blade', 250, 126, !S.pressed, 268, 82, 250, 74);
+    byId('mush').setAttribute('transform', S.pressed ? 'translate(8 0)' : 'translate(0 0)');
+    blade('s2-blade', 70, 236, rst, 88, 204, 70, 196);
+    blade('k1a-blade', 200, 236, k1, 218, 204, 200, 196);
+    blade('k1b-blade', 290, 318, k1, 308, 278, 290, 270);
+    on('s-eo', k1);
+    var ps = byId('pstage'); ps.classList.remove(ON, CUT); ps.classList.add(k1 ? ON : CUT);
+    on('s-sv', k1);
+    byId('servo-lbl').textContent = k1 ? 'servos energizados' : 'servos sem energia';
+
+    pill('st-chain', chain ? 'fechada' : 'aberta', chain ? 'ok' : 'stop');
+    pill('st-k1', k1 ? 'ligado, selado' : 'desligado', k1 ? 'ok' : 'stop');
+    pill('st-en', k1 ? 'liberada' : 'cortada', k1 ? 'ok' : 'stop');
+    if (!vp) pill('st-gpio', 'sem energia', 'mute');
+    else if (S.pressed) pill('st-gpio', 'e-stop ativo', 'stop');
+    else pill('st-gpio', 'normal', 'ok');
+    pill('st-meas', k1 ? '15,5 V presente' : 'sem tensão', k1 ? 'ok' : 'stop');
+    pill('st-servo', k1 ? 'energizados' : 'sem energia', k1 ? 'ok' : 'stop');
+
+    var be = byId('b-estop');
+    be.setAttribute('aria-pressed', String(S.pressed));
+    be.textContent = S.pressed ? 'Girar para soltar' : 'Apertar cogumelo';
+    var bn = byId('b-en');
+    bn.setAttribute('aria-pressed', String(S.en));
+    bn.textContent = 'Firmware EN: ' + (S.en ? 'ligado' : 'desligado');
+    var bp = byId('b-pw');
+    bp.setAttribute('aria-pressed', String(S.power));
+    bp.textContent = 'Energia: ' + (S.power ? 'ligada' : 'desligada');
+    byId('b-brk').setAttribute('aria-pressed', String(S.broken));
+    byId('b-stk').setAttribute('aria-pressed', String(S.stuck));
+    byId('b-reset').classList.toggle('held', S.held);
+  }
+  var MONITORED = ' Relés de segurança usam reset monitorado, que só aceita a borda do botão, para evitar isso.';
+  function message(kind, prevK1, s, r){
+    var k1 = s.k1, chain = r.chain, m = '';
+    switch (kind){
+      case 'estop':
+        if (s.pressed) m = prevK1 ? 'Cogumelo apertado. A cadeia abriu e K1 caiu, levando junto o contato de selo.' : 'Cogumelo apertado. K1 já estava desligado.';
+        else if (k1) m = s.stuck ? 'Cogumelo solto, e K1 religou sozinho por causa do reset preso.' + MONITORED : 'Cogumelo solto com o reset apertado. K1 religou na hora.';
+        else m = chain ? 'Cogumelo girado e solto. A cadeia fechou, mas K1 segue desligado até alguém apertar o reset.' : 'Cogumelo solto. A cadeia continua aberta.';
+        return m;
+      case 'rdown':
+        if (!s.power) m = 'Reset apertado sem energia. Nada acontece.';
+        else if (!chain) m = 'Reset apertado com a cadeia aberta. Nada acontece.';
+        else if (!s.en) m = 'Reset apertado, mas o firmware está com EN desligado. K1 não liga.';
+        else m = prevK1 ? 'Reset apertado com K1 já ligado. Nada muda.' : 'Reset apertado. A bobina energizou e K1 ligou.';
+        return m;
+      case 'rup':
+        return k1 && !s.stuck ? 'Reset solto. O contato de selo de K1 passou a segurar a bobina.' : 'Reset solto.';
+      case 'en':
+        if (!s.en) m = prevK1 ? 'Firmware desligou EN. Q1 abriu, K1 caiu e o selo abriu.' : 'Firmware desligou EN.';
+        else m = k1 ? 'Firmware ligou EN.' : 'Firmware ligou EN. Isso sozinho não religa K1; falta o reset.';
+        break;
+      case 'power':
+        if (!s.power) m = 'O 5 V caiu. Tudo desligou, inclusive o selo.';
+        else m = k1 ? 'O 5 V voltou.' : 'O 5 V voltou e K1 ficou desligado. A Marta não religa sozinha.';
+        break;
+      case 'break':
+        if (s.broken) m = 'Fio da cadeia rompido. K1 caiu, porque com contato NF o defeito vira parada. O pino 3 segue normal, já que usa o outro contato; quem percebe é o INA226 depois da chave.';
+        else m = k1 ? 'Fio refeito.' : 'Fio refeito. K1 continua desligado até o reset.';
+        break;
+      case 'stuck':
+        m = s.stuck ? 'Reset preso (defeito simulado). Agora aperte e solte o cogumelo.' : 'Reset preso consertado.';
+        break;
+      case 'restart':
+        return 'Recomeço: Marta liberada, K1 ligado e selado.';
+    }
+    if (!prevK1 && k1 && s.stuck) m += ' K1 religou sem ninguém apertar o reset, por causa do reset preso.' + MONITORED;
+    return m;
+  }
+  function log(text){
+    var ul = byId('log');
+    var li = document.createElement('li');
+    li.textContent = text;
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > 5) ul.removeChild(ul.lastChild);
+  }
+  function act(kind){
+    var prevK1 = S.k1;
+    switch (kind){
+      case 'estop': S.pressed = !S.pressed; break;
+      case 'rdown': if (S.held) return; S.held = true; break;
+      case 'rup': if (!S.held) return; S.held = false; break;
+      case 'en': S.en = !S.en; break;
+      case 'power': S.power = !S.power; break;
+      case 'break': S.broken = !S.broken; break;
+      case 'stuck': S.stuck = !S.stuck; break;
+      case 'restart': S = Object.assign({}, INITIAL); break;
+    }
+    var r = solve(S);
+    S.k1 = r.k1;
+    log(message(kind, prevK1, S, r));
+    renderSim();
+  }
+  byId('b-estop').addEventListener('click', function(){ act('estop'); });
+  byId('b-en').addEventListener('click', function(){ act('en'); });
+  byId('b-pw').addEventListener('click', function(){ act('power'); });
+  byId('b-brk').addEventListener('click', function(){ act('break'); });
+  byId('b-stk').addEventListener('click', function(){ act('stuck'); });
+  byId('b-restart').addEventListener('click', function(){ act('restart'); });
+  var br = byId('b-reset');
+  br.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    if (br.setPointerCapture) { try { br.setPointerCapture(e.pointerId); } catch (err) {} }
+    act('rdown');
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(t){ br.addEventListener(t, function(){ act('rup'); }); });
+  br.addEventListener('keydown', function(e){ if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); act('rdown'); } });
+  br.addEventListener('keyup', function(e){ if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); act('rup'); } });
+  br.addEventListener('blur', function(){ act('rup'); });
+  renderSim();
+
+  /* ---------- conta de corrente ---------- */
+  function num(id){ var v = byId(id).value; return v === '' ? NaN : Number(v); }
+  function fmt(x, d){ return Number.isFinite(x) ? x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—'; }
+  function calc(){
+    var n = num('c-n'), i = num('c-i'), v = num('c-v'), rm = num('c-r'), f = num('c-f'), k = num('c-k') / 100;
+    byId('c-k-out').textContent = Math.round(k * 100) + '%';
+    var ok = [n, i, v, rm, k].every(function(x){ return Number.isFinite(x) && x >= 0; });
+    var I = ok ? n * i * k : NaN;
+    var R = rm / 1000;
+    byId('r-i').textContent = ok ? fmt(I, 1) + ' A' : '—';
+    var fuseOk = ok && Number.isFinite(f) && f > 0;
+    byId('r-fuse').textContent = fuseOk ? fmt(I / f * 100, 0) + '%' : '—';
+    byId('t-fuse').classList.toggle('alert', fuseOk && I > f);
+    byId('r-p').textContent = ok ? fmt(v * I, 0) + ' W' : '—';
+    byId('r-psw').textContent = ok ? fmt(I * I * R, 1) + ' W' : '—';
+    byId('r-ef').textContent = ok ? String(Math.max(1, Math.ceil(I / 6))) : '—';
+    byId('t-ef').classList.toggle('alert', ok && I > 6);
+    byId('r-sb').textContent = Number.isFinite(n) && n >= 0 ? fmt(n * 0.1, 1) + ' A' : '—';
+  }
+  byId('c-bus').addEventListener('change', function(){ byId('c-n').value = byId('c-bus').value; calc(); });
+  ['c-n', 'c-i', 'c-v', 'c-r', 'c-f', 'c-k'].forEach(function(id){ byId(id).addEventListener('input', calc); });
+  calc();
+})();
+
+</script>
+</body>
+</html>

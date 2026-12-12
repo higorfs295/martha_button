@@ -1,0 +1,147 @@
+{
+ "trilho_V": {
+  "1 V [P]": {
+   "Vbat=16.8": 15.5,
+   "Vbat=15.6": 14.6,
+   "Vbat=14.8": 13.8,
+   "Vbat=14.0": 13.0,
+   "Vbat=13.2": 12.2
+  },
+  "2 V [P]": {
+   "Vbat=16.8": 14.8,
+   "Vbat=15.6": 13.6,
+   "Vbat=14.8": 12.8,
+   "Vbat=14.0": 12.0,
+   "Vbat=13.2": 11.2
+  },
+  "3 V [F: anúncio de módulo LM25116]": {
+   "Vbat=16.8": 13.8,
+   "Vbat=15.6": 12.6,
+   "Vbat=14.8": 11.8,
+   "Vbat=14.0": 11.0,
+   "Vbat=13.2": 10.2
+  }
+ },
+ "teto_stall_por_tensao": {
+  "15.5 V": {
+   "I_stall_servo_A": 1.81,
+   "teto_20_servos_A": 36.2
+  },
+  "14.8 V": {
+   "I_stall_servo_A": 1.73,
+   "teto_20_servos_A": 34.5
+  },
+  "13.8 V": {
+   "I_stall_servo_A": 1.61,
+   "teto_20_servos_A": 32.2
+  },
+  "13.0 V": {
+   "I_stall_servo_A": 1.52,
+   "teto_20_servos_A": 30.3
+  },
+  "12.0 V": {
+   "I_stall_servo_A": 1.4,
+   "teto_20_servos_A": 28.0
+  }
+ },
+ "fusivel_10A_triagem": {
+  "andando P50": {
+   "pico_A": 11.2,
+   ">135% (13.5 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.75,
+    "pode_abrir": false
+   },
+   ">200% (20.0 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.15,
+    "pode_abrir": false
+   },
+   ">350% (35.0 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.08,
+    "pode_abrir": false
+   }
+  },
+  "levantar P50": {
+   "pico_A": 14.88,
+   ">135% (13.5 A)": {
+    "maior_trecho_s": 0.762,
+    "t_min_abertura_s": 0.75,
+    "pode_abrir": true
+   },
+   ">200% (20.0 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.15,
+    "pode_abrir": false
+   },
+   ">350% (35.0 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.08,
+    "pode_abrir": false
+   }
+  },
+  "andando P95": {
+   "pico_A": 12.47,
+   ">135% (13.5 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.75,
+    "pode_abrir": false
+   },
+   ">200% (20.0 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.15,
+    "pode_abrir": false
+   },
+   ">350% (35.0 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.08,
+    "pode_abrir": false
+   }
+  },
+  "levantar P95": {
+   "pico_A": 16.55,
+   ">135% (13.5 A)": {
+    "maior_trecho_s": 1.25,
+    "t_min_abertura_s": 0.75,
+    "pode_abrir": true
+   },
+   ">200% (20.0 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.15,
+    "pode_abrir": false
+   },
+   ">350% (35.0 A)": {
+    "maior_trecho_s": 0.0,
+    "t_min_abertura_s": 0.08,
+    "pode_abrir": false
+   }
+  }
+ },
+ "ina226_shunt": {
+  "1 mΩ": {
+   "fundo_de_escala_A": 81.9,
+   "LSB_mA": 2.5,
+   "P_20A_W": 0.4,
+   "queda_10A_mV": 10.0
+  },
+  "2 mΩ": {
+   "fundo_de_escala_A": 41.0,
+   "LSB_mA": 1.25,
+   "P_20A_W": 0.8,
+   "queda_10A_mV": 20.0
+  },
+  "3 mΩ": {
+   "fundo_de_escala_A": 27.3,
+   "LSB_mA": 0.833,
+   "P_20A_W": 1.2,
+   "queda_10A_mV": 30.0
+  },
+  "4 mΩ": {
+   "fundo_de_escala_A": 20.5,
+   "LSB_mA": 0.625,
+   "P_20A_W": 1.6,
+   "queda_10A_mV": 40.0
+  }
+ }
+}

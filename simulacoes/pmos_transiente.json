@@ -1,0 +1,106 @@
+{
+ "carro como está (100k/10k, 270 nF G-S, sem soft-start) @ 16.8 V": {
+  "ligar": {
+   "t_10%_ms": 0.66,
+   "t_90%_ms": 1.08,
+   "I_pico_chave_A": 78.47,
+   "E_chave_J": 0.215,
+   "Vsg_final_V": 15.27
+  },
+  "desligar": {
+   "t_corte_90%_ms": 56.86,
+   "E_chave_J": 0.433
+  }
+ },
+ "C2 330 nF + 1 k G-D SEM diodo (armadilha) @ 16.8 V": {
+  "ligar": {
+   "t_10%_ms": 2.3,
+   "t_90%_ms": 10.62,
+   "I_pico_chave_A": 4.48,
+   "E_chave_J": 0.265,
+   "Vsg_final_V": 8.4
+  },
+  "desligar": {
+   "t_corte_90%_ms": 57.08,
+   "E_chave_J": 3.848
+  }
+ },
+ "recomendado: diodo + R4 100 k para VIN @ 16.8 V": {
+  "ligar": {
+   "t_10%_ms": 2.04,
+   "t_90%_ms": 10.54,
+   "I_pico_chave_A": 4.42,
+   "E_chave_J": 0.266,
+   "Vsg_final_V": 7.63
+  },
+  "desligar": {
+   "t_corte_90%_ms": 3.54,
+   "E_chave_J": 0.013
+  }
+ },
+ "ERRADO: diodo + R4 100 k para GND @ 16.8 V": {
+  "ligar": {
+   "t_10%_ms": 0.66,
+   "t_90%_ms": 1.12,
+   "I_pico_chave_A": 65.47,
+   "E_chave_J": 0.217,
+   "Vsg_final_V": 8.4
+  },
+  "desligar": {
+   "t_corte_90%_ms": 3.54,
+   "E_chave_J": 0.013
+  }
+ },
+ "carro como está (100k/10k, 270 nF G-S, sem soft-start) @ 13.0 V": {
+  "ligar": {
+   "t_10%_ms": 0.8,
+   "t_90%_ms": 1.28,
+   "I_pico_chave_A": 52.92,
+   "E_chave_J": 0.129,
+   "Vsg_final_V": 11.82
+  },
+  "desligar": {
+   "t_corte_90%_ms": 49.54,
+   "E_chave_J": 0.391
+  }
+ },
+ "C2 330 nF + 1 k G-D SEM diodo (armadilha) @ 13.0 V": {
+  "ligar": {
+   "t_10%_ms": 2.88,
+   "t_90%_ms": 12.12,
+   "I_pico_chave_A": 3.71,
+   "E_chave_J": 0.155,
+   "Vsg_final_V": 6.5
+  },
+  "desligar": {
+   "t_corte_90%_ms": 44.88,
+   "E_chave_J": 2.393
+  }
+ },
+ "recomendado: diodo + R4 100 k para VIN @ 13.0 V": {
+  "ligar": {
+   "t_10%_ms": 2.56,
+   "t_90%_ms": 12.1,
+   "I_pico_chave_A": 3.64,
+   "E_chave_J": 0.157,
+   "Vsg_final_V": 5.92
+  },
+  "desligar": {
+   "t_corte_90%_ms": 2.88,
+   "E_chave_J": 0.012
+  }
+ },
+ "ERRADO: diodo + R4 100 k para GND @ 13.0 V": {
+  "ligar": {
+   "t_10%_ms": 0.8,
+   "t_90%_ms": 1.38,
+   "I_pico_chave_A": 41.3,
+   "E_chave_J": 0.132,
+   "Vsg_final_V": 6.5
+  },
+  "desligar": {
+   "t_corte_90%_ms": 2.88,
+   "E_chave_J": 0.012
+  }
+ }
+}

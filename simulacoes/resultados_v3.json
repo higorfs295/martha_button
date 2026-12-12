@@ -1,0 +1,170 @@
+{
+ "calibracao": {
+  "dyn_ajustado": 4.35,
+  "razao_pico_media_joelho_W": 3.81,
+  "razao_obtida_modelo": 3.8,
+  "fator_s_P5_P50_P95": [
+   0.32,
+   0.43,
+   0.54
+  ]
+ },
+ "correntes_A_P5_P50_P95": {
+  "st_tot": [
+   2.83,
+   3.03,
+   3.24
+  ],
+  "wk_avg": [
+   5.15,
+   6.2,
+   7.18
+  ],
+  "wk_pk": [
+   8.97,
+   11.2,
+   12.47
+  ],
+  "wk_leg_avg": [
+   2.3,
+   2.87,
+   3.41
+  ],
+  "wk_leg_pk": [
+   6.52,
+   8.41,
+   9.32
+  ],
+  "up_pk": [
+   11.65,
+   14.88,
+   16.55
+  ],
+  "up_leg_pk": [
+   4.4,
+   5.69,
+   6.19
+  ],
+  "wk_avg_200": [
+   7.54,
+   9.39,
+   10.97
+  ]
+ },
+ "teto_teorico": {
+  "I_stall_servo_15V5": 1.81,
+  "total_20": 36.2,
+  "perna_6": 10.8
+ },
+ "ancoras_autonomia": {
+  "DARwIn-OP 11.1V 1000mAh ~30min [F]": {
+   "I_media_total_A": 2.0
+  },
+  "OP2/OP3 11.1V 1800mAh ~30min [F]": {
+   "I_media_total_A": 3.6
+  },
+  "Wolfgang-OP 22.2V 3500mAh 25min em pé / 10min andando [F]": {
+   "I_media_em_pe_A": 8.4,
+   "I_media_andando_A": 21.0
+  }
+ },
+ "daisy_chain": {
+  "andando_pico_tipico": {
+   "queda_V": 0.65,
+   "corrente_no_1o_conector_A": 4.25,
+   "limite_conector_Molex_22-03-5035_A": 3.0
+  },
+  "6_servos_em_stall": {
+   "queda_V": 2.12,
+   "corrente_no_1o_conector_A": 10.85,
+   "limite_conector_Molex_22-03-5035_A": 3.0
+  }
+ },
+ "pmos": {
+  "carro_como_esta_(100k/10k, 270nF G-S)": {
+   "Vgs_on": 15.27,
+   "margem_Vgs": 0.73,
+   "atraso_ate_platô_ms": 53.8,
+   "platô_Miller_ms": 0.13,
+   "E_off_J_carga_resistiva": 0.004,
+   "E_off_J_pior_caso_indutivo": 0.011,
+   "dVdt_ligar_V_por_ms": 7927.78,
+   "I_inrush_A": 999,
+   "Cload_uF": 1500.0
+  },
+  "Cgd_sem_diodo_(22k/22k, 330nF G-D)_ARMADILHA": {
+   "Vgs_on": 8.4,
+   "margem_Vgs": 7.6,
+   "atraso_ate_platô_ms": 12.7,
+   "platô_Miller_ms": 53.06,
+   "E_off_J_carga_resistiva": 1.486,
+   "E_off_J_pior_caso_indutivo": 4.457,
+   "dVdt_ligar_V_por_ms": 1.68,
+   "I_inrush_A": 2.5,
+   "Cload_uF": 1500.0
+  },
+  "recomendado_(22k/22k, 330nF+1k G-D com diodo)": {
+   "Vgs_on": 8.4,
+   "margem_Vgs": 7.6,
+   "atraso_ate_platô_ms": 3.3,
+   "platô_Miller_ms": 0.03,
+   "E_off_J_carga_resistiva": 0.001,
+   "E_off_J_pior_caso_indutivo": 0.002,
+   "dVdt_ligar_V_por_ms": 1.68,
+   "I_inrush_A": 2.5,
+   "Cload_uF": 1500.0
+  },
+  "recomendado_em_13V": {
+   "Vgs_on": 6.5,
+   "margem_Vgs": 9.5,
+   "atraso_ate_platô_ms": 2.6,
+   "platô_Miller_ms": 0.02,
+   "E_off_J_carga_resistiva": 0.0,
+   "E_off_J_pior_caso_indutivo": 0.001,
+   "dVdt_ligar_V_por_ms": 1.16,
+   "I_inrush_A": 1.7,
+   "Cload_uF": 1500.0
+  }
+ },
+ "rele": {
+  "Metaltex_SB_12V": {
+   "release_ms_max": 5,
+   "bobina_mA": 85,
+   "NA_28VCC_A": 40,
+   "max_cont_bobina_V_20C": 20.2,
+   "max_cont_bobina_V_85C": 16.7
+  },
+  "Metaltex_ZX_12V": {
+   "release_ms_max": 10,
+   "bobina_W": 1.6,
+   "NA_14VCC_A": 40,
+   "NA_28VCC_A": 20
+  },
+  "SameSky_PR26_5V": {
+   "release_ms": 5,
+   "bobina_mA": 185,
+   "contato": "30 A @ 30 VDC"
+  },
+  "Songle_SRD_05": {
+   "carga_resistiva": "10 A 28-30 VDC",
+   "carga_indutiva": "3 A 28 VDC (folha AgCdO)"
+  }
+ },
+ "queda_pendulo": {
+  "CoM 30 cm": {
+   "tempo_queda_s(2°->80°)": 0.774,
+   "vel_CoM_m_s": 2.2,
+   "energia_J_por_kg": 2.94
+  },
+  "CoM 22 cm": {
+   "tempo_queda_s(2°->80°)": 0.662,
+   "vel_CoM_m_s": 1.89,
+   "energia_J_por_kg": 2.16
+  },
+  "CoM 15 cm": {
+   "tempo_queda_s(2°->80°)": 0.547,
+   "vel_CoM_m_s": 1.56,
+   "energia_J_por_kg": 1.47
+  }
+ }
+}
